@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+<configuration>
+    <Property name="log.path" value="./logs/we-go/we-go.log"/>
+    <Property name="log.level" value="info"/>
+    <Property name="maxHistory" value="365"/>
+    <Property name="maxFileSize" value="100MB"/>
+    <Property name="discardingThreshold" value="0"/>
+
+    <!--<Property name="pattern" value="[ %-5level] [%date{yyyy-MM-dd HH:mm:ss.SSS}] %logger{96} - %msg%n" />-->
+    <Property name="pattern" value="[ %-5level] [%date{yyyy-MM-dd HH:mm:ss.SSS}] - %msg%n"/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <Pattern>${pattern}</Pattern>
+        </layout>
+    </appender>
+    <!--**********************************正常业务逻辑日志**********************************-->
+    <appender name="bizFileRolling" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <File>${log.path}</File>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <FileNamePattern>${log.path}-%d{yyyy-MM-dd}.%i.zip</FileNamePattern>
+            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+                <maxFileSize>${maxFileSize}</maxFileSize>
+            </timeBasedFileNamingAndTriggeringPolicy>
+        </rollingPolicy>
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <Pattern>${pattern}</Pattern>
+        </layout>
+    </appender>
+
+    <appender name="BIZ_FILE_ASY" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>${discardingThreshold}</discardingThreshold>
+        <appender-ref ref="bizFileRolling"/>
+    </appender>
+    <!--**********************************正常业务逻辑日志**********************************-->
+    <root level="${log.level}">
+        <appender-ref ref="BIZ_FILE_ASY"/>
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+</configuration>
